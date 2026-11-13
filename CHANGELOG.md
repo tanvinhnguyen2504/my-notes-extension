@@ -1,4 +1,8 @@
-# 2026-01-11
+# 2026-11-13
+
+- feat(english-memo): style for pos of english vocabularies
+
+# 2026-11-01
 
 - feat(popup): improve UX for delete icon for tasks/memo page
 

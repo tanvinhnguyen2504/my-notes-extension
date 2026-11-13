@@ -13,6 +13,9 @@ import { EKeyboardKey } from '@/src/core/types/keyboard';
 const EN_WORD = 'text-[17px] font-semibold leading-[1.3]';
 const EN_SENTENCE = 'text-[16px] font-normal leading-[1.35]';
 
+const POS_TAG =
+  'inline-block ml-[7px] px-[6px] py-[2px] align-middle rounded-[5px] border border-pos-line bg-pos-bg text-[10.5px] italic font-normal leading-none text-pos-fg';
+
 type Props = {
   item: EnglishItem;
   expanded: boolean;
@@ -106,7 +109,7 @@ export function EnglishMemoRow({
         >
           <span className={`block ${isWord ? EN_WORD : EN_SENTENCE}`}>
             <MarkedText en={item.en} />
-            {isWord && item.pos ? <span className="ml-[6px] text-[11px] font-normal text-dim">{item.pos}</span> : null}
+            {isWord && item.pos ? <span className={POS_TAG}>{item.pos}</span> : null}
           </span>
           {item.vi ? (
             <span className="block text-[12.5px] leading-[1.4] text-dim" lang="vi">

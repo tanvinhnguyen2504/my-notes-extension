@@ -104,6 +104,10 @@
   --color-mark-bg: color-mix(in oklch, var(--color-teal) 24%, var(--color-surface));
   --color-mark-fg: color-mix(in oklch, var(--color-teal) 75%, black);
 
+  --color-pos-bg: oklch(0.94 0.06 145);
+  --color-pos-line: oklch(0.72 0.13 145);
+  --color-pos-fg: oklch(0.42 0.11 145);
+
   /* Reuses the clay hue CLEAR already speaks in, not a second red. */
   --color-danger-ink: var(--color-clay-ink);
 
@@ -157,6 +161,9 @@ html[data-theme='dark'] {
   /* The spec's pair: light teal on dark teal. */
   --color-mark-bg: #23382f;
   --color-mark-fg: #8fdcc4;
+  --color-pos-bg: oklch(0.3 0.06 145);
+  --color-pos-line: oklch(0.5 0.1 145);
+  --color-pos-fg: oklch(0.86 0.12 145);
   --color-danger-ink: var(--color-clay-ink);
 }
 
