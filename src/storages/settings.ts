@@ -1,14 +1,24 @@
-import { PopupMode, Settings, ThemePreference } from '@/src/core/types';
-import { DEFAULT_SETTINGS, THEME_PREFERENCE, WIDTH, clampWideWidth, isRecord, isTimeOfDay } from '@/src/core/utils';
+import { AIProviderType, PopupMode, Settings, ThemePreference } from '@/src/core/types';
+import { AI_PROVIDER, DEFAULT_SETTINGS, THEME_PREFERENCE, WIDTH, clampWideWidth, isRecord, isTimeOfDay } from '@/src/core/utils';
 import { getDataFromStorageByKey, setDataToStorageByKey } from './local';
 
 export const SETTINGS_KEY = 'settings.v1';
 
 function savedMode(value: unknown): PopupMode {
-  if (value === 'memos' || value === 'english') {
+  if (value === 'memos' || value === 'english' || value === 'english-grammar') {
     return value;
   }
   return 'tasks';
+}
+
+function savedProvider(value: unknown): AIProviderType {
+  const match = Object.values(AI_PROVIDER).find((provider) => {
+    return provider === value;
+  });
+  if (match) {
+    return match;
+  }
+  return DEFAULT_SETTINGS.aiSettings.provider;
 }
 
 // No migration step for the pre-SYSTEM layout, and none is needed: anything
@@ -28,6 +38,8 @@ function savedTheme(value: unknown): ThemePreference {
 export function normalizeSettings(saved: unknown): Settings {
   const source = isRecord(saved) ? saved : {};
   const reminder = isRecord(source.reminder) ? source.reminder : {};
+  const aiSettings = isRecord(source.aiSettings) ? source.aiSettings : {};
+  const gemini = isRecord(aiSettings.gemini) ? aiSettings.gemini : {};
   return {
     theme: savedTheme(source.theme),
     width: source.width === WIDTH.WIDE ? WIDTH.WIDE : WIDTH.COMPACT,
@@ -36,6 +48,13 @@ export function normalizeSettings(saved: unknown): Settings {
     reminder: {
       enabled: !!reminder.enabled,
       time: isTimeOfDay(reminder.time) ? reminder.time : DEFAULT_SETTINGS.reminder.time,
+    },
+    aiSettings: {
+      provider: savedProvider(aiSettings.provider),
+      gemini: {
+        key: typeof gemini.key === 'string' ? gemini.key : DEFAULT_SETTINGS.aiSettings.gemini.key,
+        model: typeof gemini.model === 'string' ? gemini.model : DEFAULT_SETTINGS.aiSettings.gemini.model,
+      },
     },
   };
 }

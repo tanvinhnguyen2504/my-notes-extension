@@ -4,7 +4,7 @@
 
 import { applyEnglishEdit, EnglishDraft, isSameEnglishItem } from './english_utils';
 import { touchMemo } from './memo_utils';
-import { Task, Priority, PopupMode, State, ThemePreference, TimeOfDay } from './types';
+import { AIProviderType, Task, Priority, PopupMode, State, ThemePreference, TimeOfDay } from './types';
 import { EnglishItem } from './types/english';
 import { IMemo } from './types/memos';
 import { clampWideWidth, isAllDone, isTimeOfDay, moveItem, nextWidth, parseDraft, setAllDone, sortByPriority } from './utils';
@@ -25,6 +25,8 @@ export type Action =
   | { type: 'SET_REMINDER_ENABLED' }
   | { type: 'SET_REMINDER_TIME'; time: TimeOfDay }
   | { type: 'SET_MODE'; mode: PopupMode }
+  | { type: 'SET_AI_PROVIDER'; provider: AIProviderType }
+  | { type: 'SET_GEMINI_KEY'; key: string }
   | { type: 'ADD_MEMO'; memo: IMemo }
   | { type: 'UPDATE_MEMO'; id: string; changes: Partial<Omit<IMemo, 'id'>> }
   | { type: 'DELETE_MEMO'; id: string }
@@ -196,6 +198,35 @@ export function reducer(state: State, action: Action): State {
         return state;
       }
       return { ...state, settings: { ...state.settings, mode: action.mode } };
+    }
+
+    case 'SET_AI_PROVIDER': {
+      if (action.provider === state.settings.aiSettings.provider) {
+        return state;
+      }
+      return {
+        ...state,
+        settings: {
+          ...state.settings,
+          aiSettings: { ...state.settings.aiSettings, provider: action.provider },
+        },
+      };
+    }
+
+    case 'SET_GEMINI_KEY': {
+      if (action.key === state.settings.aiSettings.gemini.key) {
+        return state;
+      }
+      return {
+        ...state,
+        settings: {
+          ...state.settings,
+          aiSettings: {
+            ...state.settings.aiSettings,
+            gemini: { ...state.settings.aiSettings.gemini, key: action.key },
+          },
+        },
+      };
     }
 
     case 'ADD_MEMO': {

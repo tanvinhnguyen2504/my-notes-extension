@@ -27,6 +27,13 @@ export const WIDTH = {
   WIDE: 'wide',
 } as const;
 
+export const AI_PROVIDER = {
+  CHROME: 'chrome',
+  OPEN_AI: 'open-ai',
+  CLAUDE: 'claude',
+  GEMINI: 'gemini',
+} as const;
+
 // Chrome clips a popup wider than 800; MAX keeps headroom under that.
 export const WIDE_WIDTH_PROPERTY = '--wide-width';
 
@@ -44,6 +51,10 @@ export const DEFAULT_SETTINGS: Settings = {
   reminder: {
     enabled: false,
     time: '09:00',
+  },
+  aiSettings: {
+    provider: AI_PROVIDER.CHROME,
+    gemini: { key: '', model: '' },
   },
 };
 
@@ -228,3 +239,7 @@ export function touchItem(item: Task): Task {
   item.updatedAt = Date.now();
   return item;
 }
+
+export const isDOMError = (error: unknown, name: string): boolean => {
+  return error instanceof DOMException && error.name === name;
+};

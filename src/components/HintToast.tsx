@@ -60,9 +60,17 @@ const ENGLISH_HINTS: readonly HintSection[] = [
   },
 ];
 
+const GRAMMAR_HINTS: readonly HintSection[] = [
+  {
+    heading: 'Keyboard',
+    hints: [{ keys: ['⌘/Ctrl', '↵'], description: 'run the selected mode' }],
+  },
+];
+
 const SECTIONS: Record<HintMode, readonly HintSection[]> = {
   memos: MEMO_HINTS,
   english: ENGLISH_HINTS,
+  'english-grammar': GRAMMAR_HINTS,
 };
 
 interface HintToastProps {

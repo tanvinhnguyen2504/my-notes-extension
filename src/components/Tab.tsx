@@ -20,6 +20,9 @@ export function Tab(): React.JSX.Element {
       <Tabs.Trigger value="english" className={TRIGGER}>
         <div className="text-center">English</div>
       </Tabs.Trigger>
+      <Tabs.Trigger value="english-grammar" className={TRIGGER}>
+        <div className="text-center">✦ English Grammar</div>
+      </Tabs.Trigger>
     </Tabs.List>
   );
 }

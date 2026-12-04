@@ -1,6 +1,6 @@
 import { EnglishItem } from './types/english';
 import { IMemo } from './types/memos';
-import { PRIORITY, THEME, THEME_PREFERENCE, WIDTH } from './utils';
+import { AI_PROVIDER, PRIORITY, THEME, THEME_PREFERENCE, WIDTH } from './utils';
 
 export type Priority = (typeof PRIORITY)[keyof typeof PRIORITY];
 // The resolved value, the only two things `data-theme` may ever be.
@@ -30,7 +30,14 @@ export interface ReminderSettings {
 }
 
 // A view preference, so it sits beside `theme` rather than taking a fourth key.
-export type PopupMode = 'tasks' | 'memos' | 'english';
+export type PopupMode = 'tasks' | 'memos' | 'english' | 'english-grammar';
+
+export type AIProviderType = (typeof AI_PROVIDER)[keyof typeof AI_PROVIDER];
+
+export type AISettings = {
+  provider: AIProviderType;
+  gemini: { key: string; model: string };
+};
 
 export interface Settings {
   theme: ThemePreference;
@@ -38,6 +45,7 @@ export interface Settings {
   wideWidth: number;
   mode: PopupMode;
   reminder: ReminderSettings;
+  aiSettings: AISettings;
 }
 
 export interface State {
