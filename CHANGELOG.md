@@ -1,3 +1,9 @@
+# 2026-12-04
+
+- [#TBD](https://github.com/tanvinhnguyen2504/my-notes-extension/pull/TBD)
+  - feat(grammar-ai): English Grammar with AI tab (providers, settings, UI)
+  - chore(grammar-ai): deps for grammar tab
+
 # 2026-11-13
 
 - feat(english-memo): style for pos of english vocabularies
