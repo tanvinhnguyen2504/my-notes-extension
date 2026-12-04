@@ -1,6 +1,6 @@
 # 2026-12-04
 
-- [#TBD](https://github.com/tanvinhnguyen2504/my-notes-extension/pull/TBD)
+- [#12](https://github.com/tanvinhnguyen2504/my-notes-extension/pull/12)
   - feat(grammar-ai): English Grammar with AI tab (providers, settings, UI)
   - chore(grammar-ai): deps for grammar tab
 
