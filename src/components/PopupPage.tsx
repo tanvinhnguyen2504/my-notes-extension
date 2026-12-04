@@ -18,6 +18,7 @@ import { WidthGrip } from './WidthGrip';
 import { Tab } from './Tab';
 import { TasksPage } from './TasksPage';
 import { PopupMode } from '../core/types';
+import { EnglishGrammar } from './english-grammar/EnglishGrammar';
 
 // Radix unmounts the inactive panel, which is fine: no page owns storage.
 const PANEL = 'flex-1 min-h-0 flex flex-col';
@@ -127,7 +128,8 @@ export function PopupPage(): React.JSX.Element {
   const hintMode = state.settings.mode === 'tasks' ? null : (state.settings.mode satisfies HintMode);
 
   const isInvalidTab = (value: PopupMode): boolean => {
-    return value !== 'tasks' && value !== 'memos' && value !== 'english';
+    const validTabs = ['tasks', 'memos', 'english', 'english-grammar'];
+    return !validTabs.includes(value);
   };
 
   return (
@@ -218,6 +220,11 @@ export function PopupPage(): React.JSX.Element {
         {state.settings.mode === 'english' ? (
           <Tabs.Content className={PANEL} value="english">
             <EnglishPage state={state} dispatch={dispatch} />
+          </Tabs.Content>
+        ) : null}
+        {state.settings.mode === 'english-grammar' ? (
+          <Tabs.Content className={PANEL} value="english-grammar">
+            <EnglishGrammar state={state} dispatch={dispatch} />
           </Tabs.Content>
         ) : null}
       </Tabs.Root>

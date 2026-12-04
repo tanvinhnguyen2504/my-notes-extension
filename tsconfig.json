@@ -4,6 +4,6 @@
     "erasableSyntaxOnly": false,
     "verbatimModuleSyntax": false,
     "jsx": "react-jsx",
-    "types": ["chrome"]
+    "types": ["chrome", "dom-chromium-ai"]
   }
 }
