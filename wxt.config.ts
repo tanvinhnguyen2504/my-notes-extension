@@ -15,7 +15,7 @@ export default defineConfig({
 
   manifest: {
     name: 'Tasks',
-    version: '1.2.0',
+    version: '1.3.0',
     description: "A small browser extension that improves developers' productivity.",
     permissions: ['storage', 'alarms', 'sidePanel'],
     // Declared rather than left to WXT's entrypoint derivation, for the same
