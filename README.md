@@ -1,365 +1,205 @@
 # Tasks
 
-A quiet browser-toolbar popup with two modes:
+A small Chrome extension with three tabs and a side panel:
 
-- **Tasks** — a todo checklist grouped by the day you assign each task, so what
-  belongs to today is visible at a glance.
-- **Dev** — a library of reusable developer snippets (git commands, SQL queries,
-  shell one-liners, config blocks, notes), each copyable in one click.
+- **Tasks** — a todo list grouped by day.
+- **Dev** — reusable snippets (git, SQL, shell, config, notes), copied in one
+  click.
+- **English** — a notebook of English words and sentences with their Vietnamese
+  meaning.
+- **English Grammar** (side panel) — fix, rewrite, shorten or translate text
+  with AI.
 
-Offline, no account, no network requests. Everything is stored locally in your
-own browser.
-
----
-
-## What you need
-
-- Google Chrome, Microsoft Edge, Brave, or Arc
-- [Node.js](https://nodejs.org) 22 or newer
-- A copy of this folder on your computer
-
-The extension is written in TypeScript and built with [WXT](https://wxt.dev), so
-there **is** a build step. You load the built folder, `.output/chrome-mv3/`, not
-the repository root.
+No account. Everything is saved in your browser. The only thing that ever goes
+online is grammar text you send to Gemini, if you choose that provider.
 
 ---
 
-## Step 1 — Get the files
+## Install
 
-Either clone the repository:
+You need Chrome (or Edge, Brave, Arc) and [Node.js](https://nodejs.org) 22+.
 
 ```bash
 git clone <repository-url>
 cd my-note-extension
-```
-
-…or download the ZIP from the repository page and unzip it somewhere permanent.
-
-> **Pick a permanent location.** The browser loads the extension from this
-> folder every time it starts. If you move it to the Trash or rename it later,
-> the extension stops working.
-
-Then install the dependencies and build it:
-
-```bash
 npm install
 npm run build
 ```
 
-That writes the extension into `.output/chrome-mv3/`. Confirm it is there:
+Then:
 
-```bash
-ls .output/chrome-mv3/manifest.json
-```
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and pick the **`.output/chrome-mv3/`** folder (not
+   the repo root).
+3. Pin **Tasks** from the puzzle-piece menu in the toolbar.
 
-If that prints the path, you are in the right place. `.output/chrome-mv3/` is the
-folder you will point the browser at in the next step — **not** the repository
-root, which has no `manifest.json` of its own. The manifest is generated from
-`wxt.config.ts` at build time.
+Keep the folder where it is. Chrome loads the extension from it every time.
 
----
-
-## Step 2 — Load it into your browser
-
-### Chrome, Edge, Brave, or Arc
-
-1. Open a new tab and go to `chrome://extensions`
-   (on Edge use `edge://extensions`).
-2. Turn on **Developer mode** using the toggle in the top-right corner.
-   Three new buttons appear.
-3. Click **Load unpacked**.
-4. In the file picker, select `.output/chrome-mv3/` — the folder containing the
-   generated `manifest.json`. Select the _folder itself_, not a file inside it.
-5. **Tasks** now appears in your extensions list.
-
-### Firefox
-
-`npm run build:firefox` produces `.output/firefox-mv2/`, which you can load via
-`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → the
-`manifest.json` inside that folder.
-
-> Treat this as unverified. The build succeeds, but the extension targets
-> Chrome: the service worker awaits promise-returning `chrome.alarms` calls,
-> which Firefox exposes under `browser.*` rather than `chrome.*`, so the daily
-> reminder in particular has not been tested there.
+**Check it works:** open the popup, type `buy milk`, press **Enter**. It shows
+under **TODAY** and is still there after you close and reopen the popup.
 
 ---
 
-## Step 3 — Pin it to your toolbar
+## The popup
 
-By default the icon is hidden in the extensions menu.
+Tabs along the top: **Tasks**, **>\_ Dev** and **English**. It reopens on the
+last tab you used.
 
-1. Click the puzzle-piece **Extensions** icon in the toolbar.
-2. Find **Tasks** in the list.
-3. Click the pin icon next to it.
-
-The Tasks icon is now visible in your toolbar. Click it to open the popup.
-
----
-
-## Step 4 — Check that it works
-
-1. Click the Tasks icon.
-2. Type `buy milk` in the field at the bottom and press **Enter**.
-3. The item appears under the **TODAY** heading.
-4. Close the popup and open it again — the item is still there.
-
-If all four happen, the installation is complete.
+| Button | Does                                       |
+| ------ | ------------------------------------------ |
+| **✦**  | Opens English Grammar in the side panel    |
+| **?**  | Shows shortcuts for the Dev or English tab |
+| **⚙**  | Opens settings                             |
 
 ---
 
-## The two modes
+## Tasks
 
-The popup opens on a segmented control: **Tasks** and **>\_ Dev**. Whichever you
-used last is the one that opens next time. The **⚙** button sits beside it and
-opens settings from either mode.
+Type a task at the bottom and press **Enter**. New tasks are due today.
 
----
+| Type                 | Result                            |
+| -------------------- | --------------------------------- |
+| `!pay rent`          | High priority                     |
+| `pay rent @tomorrow` | Due tomorrow (`@today` works too) |
+| `pay rent @12/09`    | Due 12 September (day first)      |
 
-## Tasks mode
+Tasks are grouped as **TODAY**, **OVERDUE**, upcoming days, then no day.
 
-### Adding tasks
-
-Type in the field at the bottom and press **Enter**.
-
-Two shortcuts work while typing:
-
-| You type             | You get                                 |
-| -------------------- | --------------------------------------- |
-| `pay rent`           | A normal task, due today                |
-| `!pay rent`          | A **high priority** task                |
-| `pay rent @today`    | A task assigned to today                |
-| `pay rent @tomorrow` | A task assigned to tomorrow             |
-| `pay rent @12/09`    | A task assigned to 12 September         |
-| `!pay rent @12/09`   | High priority, assigned to 12 September |
-
-Dates are written day-first: `@12/09` is 12 September, not 9 December. You can
-also write the year: `@12/09/2026`.
-
-### Days
-
-New tasks are assigned to **today** unless you type an `@day` token. Tasks are
-grouped under the day they are assigned to, with **TODAY** first so it needs no
-scrolling, then anything **OVERDUE**, then what is coming up, then tasks with no
-day at all.
-
-To move a task to a different day, drag it onto that day's heading.
-
-### Everyday actions
-
-| Action              | How                                                                                        |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| Tick a task off     | Click the checkbox (the task's text is for editing instead)                                |
-| Rename a task       | Double-click its text, then Enter to save (Escape cancels)                                 |
-| Set priority        | Click the priority pill on the row, then pick a level. The day resorts HIGH → MEDIUM → LOW |
-| Reorder tasks       | Drag a row up or down                                                                      |
-| Move to another day | Drag a row onto that day's heading                                                         |
-| Delete one task     | Hover the row and click the `×`                                                            |
-| Tick everything off | **✓ MARK ALL** in the header                                                               |
-| Delete everything   | **CLEAR** in the header, then click again to confirm                                       |
-| Export to CSV       | The **↓** chip in the header                                                               |
+| To…                   | Do this                                  |
+| --------------------- | ---------------------------------------- |
+| Tick off              | Click the checkbox                       |
+| Rename                | Double-click the text, **Enter** to save |
+| Change priority       | Click the priority pill                  |
+| Reorder               | Drag the row                             |
+| Move to another day   | Drag the row onto that day's heading     |
+| Delete                | Hover and click `×`                      |
+| Tick off / delete all | **✓ MARK ALL** / **CLEAR** (click twice) |
+| Export CSV            | The **↓** chip                           |
 
 ---
 
-## Dev mode
+## Dev
 
-A library of snippets you retype too often. Each one has a type, a title and a
-body, and copies to the clipboard in a single click.
+Snippets you retype often. Click **Copy** to copy one.
 
-### The library
+| To…         | Do this                       |
+| ----------- | ----------------------------- |
+| Search      | Press `/` (**Escape** clears) |
+| Filter      | The type chips at the top     |
+| Move / copy | `↑` `↓`, then **Enter**       |
+| Pin         | Right-click the row           |
+| New         | **+** or `n`                  |
+| Edit        | Click the title, or `e`       |
 
-| Action                | How                                                              |
-| --------------------- | ---------------------------------------------------------------- |
-| Copy a snippet        | Click **Copy**. It turns teal for a moment and counts the use    |
-| Filter by type        | The chips along the top — **All**, Git, SQL, Config, Shell, Note |
-| Search                | The field at the bottom, or press `/` from anywhere              |
-| Clear the search      | **Escape**                                                       |
-| Move between snippets | `↑` and `↓`                                                      |
-| Copy the focused one  | **Enter**                                                        |
-| Pin / unpin           | Right-click the row                                              |
-| New snippet           | The **+** button, or press `n`                                   |
-| Edit a snippet        | Click its title, or press `e` on the focused row                 |
-
-Pinned snippets sit in a **PINNED** group above **RECENT**. A group with nothing
-in it is hidden rather than shown empty.
-
-### The editor
-
-Pick one of five types — **Git**, **SQL**, **Shell**, **Config**, **Note**. The
-type decides the body's label, its hint, and the options offered beside it
-(which database, which shell, which config format). Git has no options.
-
-|         |                                                      |
-| ------- | ---------------------------------------------------- |
-| Save    | **Save**, or `Cmd`/`Ctrl` + `Enter`                  |
-| Go back | **←**, or **Escape**                                 |
-| Delete  | **Delete**, then **Confirm delete** within 3 seconds |
-| Pin it  | The **Pin to the top** switch                        |
-
-A few behaviours worth knowing:
-
-- Switching type swaps in an example body **only** while you have not edited it.
-- An empty body cannot be saved. An empty title is stored as `Untitled git`
-  (or whichever type you chose).
-- If the body looks like it contains a password, token or API key, an amber
-  warning appears. It is advisory — it never blocks a save.
-- **PREVIEW IN LIBRARY** at the bottom is the real row, so what you see is what
-  the library will show.
+In the editor: **Cmd/Ctrl + Enter** saves, **Escape** goes back, **Delete** asks
+you to confirm. A yellow warning appears if the snippet looks like it contains a
+password or API key. It does not stop you saving.
 
 ---
 
-## Settings
+## English
 
-The **⚙** button beside the mode switch.
+Type the English and the Vietnamese, then press **Enter**. Entries ending in
+`.` `?` `!` or longer than three words are filed as **sentences**, the rest as
+**words**. Adding a duplicate jumps to the one you already have.
 
-| Setting            | What it does                                                       |
-| ------------------ | ------------------------------------------------------------------ |
-| **Dark mode**      | Switches the whole popup, both modes                               |
-| **Wide mode**      | Widens the popup and wraps long task text instead of truncating it |
-| **Daily reminder** | Opens a reminder window at the time you pick                       |
+Put the swappable parts of a sentence in brackets, e.g.
+`Can I [borrow] your [pen]?`. They get highlighted. **Copy** removes the
+brackets.
 
-### Resizing in wide mode
-
-With **Wide mode** on, drag either edge of the popup to set its width. The size
-is remembered, and is held between 380px and 780px — Chrome clips a popup wider
-than 800px rather than scrolling it.
-
-### Daily reminder
-
-With **Daily reminder** switched on, a small window opens in the middle of your
-screen at the time you chose, listing only the tasks flagged **HIGH** that are
-still outstanding. Tick them off there or press **Escape** to dismiss it.
-
-If nothing high priority is outstanding at that time, no window opens.
+| To…           | Do this                            |
+| ------------- | ---------------------------------- |
+| Search        | Press `/` (either language)        |
+| Filter        | **Sentences** / **Words** chips    |
+| Expand        | Click the entry                    |
+| Listen / copy | The speaker / copy buttons         |
+| Edit          | The edit button, or click then `e` |
+| Delete        | The bin. **Undo** within 5 seconds |
 
 ---
 
-## Updating after the code changes
+## English Grammar (side panel)
 
-If you pull new commits, you have to rebuild — the browser is loading
-`.output/chrome-mv3/`, which only changes when you build:
+Click **✦** to open it. Unlike the popup, it stays open when you switch tabs.
 
-```bash
-npm install   # only if the dependencies changed
-npm run build
-```
+1. **Pick a provider.**
+   - **Chrome (on-device):** free, private, no key. Needs a recent Chrome with
+     built-in AI.
+   - **Gemini:** click **Add API key** and paste a key from
+     [Google AI Studio](https://aistudio.google.com/api-keys).
+2. **Paste your text** (up to 3,000 characters).
+3. **Pick a mode:** Grammar, Rewrite, Concise, Bullets, or VI → EN. Then a tone
+   (Neutral, Formal, Casual) and US or UK spelling.
+4. **Run it** with the button or **Cmd/Ctrl + Enter**.
 
-Then go to `chrome://extensions`, find **Tasks**, and click the circular
-**reload** arrow on its card.
-
-### Working on the code
-
-```bash
-npm run dev
-```
-
-This opens a browser with the extension loaded and rebuilds on every save, so
-there is no manual reload step.
-
-| Command         | What it does                                        |
-| --------------- | --------------------------------------------------- |
-| `npm run dev`   | Build, launch a browser, and reload on save         |
-| `npm run build` | Build `.output/chrome-mv3/` for loading or shipping |
-| `npm run check` | Type-check everything with `tsc --noEmit`           |
-| `npm run zip`   | Package the build for store submission              |
+The result shows the **Changes** (each edit, with a reason) or **Clean** text.
+You can **Copy** it, **Try another** version, or **Use as input** to run it
+again.
 
 ---
 
-## Removing it
+## Settings (⚙)
 
-Go to `chrome://extensions` and click **Remove** on the Tasks card.
-Your saved tasks and snippets are deleted along with it.
+| Setting            | Does                                                            |
+| ------------------ | --------------------------------------------------------------- |
+| **Theme**          | System, Light or Dark                                           |
+| **Wide mode**      | Wider popup, full task text. Drag either edge to resize         |
+| **Daily reminder** | At the time you pick, opens a window with unfinished HIGH tasks |
+
+---
+
+## Updating
+
+After pulling new code, run `npm run build`, then click the **reload** arrow on
+the extension in `chrome://extensions`.
+
+| Command         | Does                                 |
+| --------------- | ------------------------------------ |
+| `npm run dev`   | Opens a browser and rebuilds on save |
+| `npm run build` | Builds `.output/chrome-mv3/`         |
+| `npm run check` | Type-checks the code                 |
+| `npm run zip`   | Packages the build for the store     |
+
+Firefox: `npm run build:firefox` builds `.output/firefox-mv2/`. Untested; the
+reminder and side panel are Chrome features.
 
 ---
 
 ## Troubleshooting
 
-**"Manifest file is missing or unreadable"**
-You selected the wrong folder — most likely the repository root, which has no
-`manifest.json`. Run `npm run build` and select `.output/chrome-mv3/`.
-
-**I pulled new code and nothing changed**
-The browser loads the built folder, not the source. Run `npm run build`, then
-click the reload arrow on the extension's card.
-
-**The icon is not in my toolbar**
-It is installed but not pinned. See Step 3.
-
-**My tasks or snippets disappeared**
-They are stored per browser profile. A different profile, or a different
-browser, has its own separate list. Removing and re-adding the extension also
-clears them.
-
-**The popup opens unstyled**
-A stale build. Run `npm run build` and reload the extension. Under `npm run dev`
-this also happens if the dev server is not running — the page loads its styles
-from it.
-
-**Nothing happens when I click the icon**
-Open `chrome://extensions`, find Tasks, and click **Errors** or the
-**service worker** link to see what failed. This usually means the folder was
-edited while loaded — click the reload arrow.
-
-**Firefox forgot the extension**
-Expected. Temporary add-ons do not survive a restart; repeat Step 2.
+| Problem                    | Fix                                                             |
+| -------------------------- | --------------------------------------------------------------- |
+| "Manifest file is missing" | You picked the repo root. Pick `.output/chrome-mv3/`            |
+| New code has no effect     | Run `npm run build`, then reload the extension                  |
+| Popup looks unstyled       | Same as above                                                   |
+| **✦** does nothing         | Reload the extension so Chrome grants the side-panel permission |
+| "On-device unavailable"    | Your Chrome has no built-in AI. Use Gemini instead              |
+| My data is gone            | Data is per browser profile. Removing the extension deletes it  |
 
 ---
 
 ## Privacy
 
-The extension requests two permissions: `storage`, and `alarms` for the daily
-reminder. It has no host permissions and makes no network requests, so nothing
-you save ever leaves your machine.
+Permissions: `storage`, `alarms` (reminder) and `sidePanel`. No access to the
+websites you visit.
 
-Snippets are stored exactly as typed. The editor warns when a body looks like it
-holds a credential, but it does not stop you saving one — treat the library as
-you would any local notes file.
+Your tasks, snippets and English entries never leave your computer. Grammar text
+is sent to Google only when you use the Gemini provider. Your Gemini key is
+stored unencrypted in the extension's storage. You can remove it from the key
+menu in the panel.
 
 ---
 
-## Project layout
+## For developers
 
-Entry points live in `entrypoints/` — that is where WXT looks. Everything else
-lives under `src/`, layered `core ← storages ← components`, with nothing
-importing upward.
+Built with WXT, React 19, Radix UI and Tailwind v4.
 
-WXT emits HTML entrypoints **flattened to the output root**, so
-`entrypoints/popup.html` is served as `popup.html` inside the built extension.
-That is what keeps `url: "reminder.html"` in the service worker valid. A page
-added under `src/` instead of `entrypoints/` is simply never built.
+- `entrypoints/`: the popup, reminder and side-panel pages, plus the
+  background worker.
+- `src/core/`: pure logic and the reducer.
+- `src/storages/`: one module per saved key (`tasks.v1`, `settings.v1`,
+  `memo.v1`, `english.v1`).
+- `src/components/`: the React UI.
+- `src/features/grammar/`: the AI providers.
 
-| File                                 | What it holds                                                          |
-| ------------------------------------ | ---------------------------------------------------------------------- |
-| `wxt.config.ts`                      | Build config, the React and Tailwind plugins, and the manifest fields  |
-| `tsconfig.json`                      | Extends WXT's generated config                                         |
-| `entrypoints/popup.html`             | The popup's shell: one `<div id="root">`                               |
-| `entrypoints/reminder.html`          | The reminder window's shell                                            |
-| `entrypoints/background.ts`          | Service worker: owns the reminder alarm                                |
-| `src/popup.tsx` · `src/reminder.tsx` | The two React roots. Each imports `styles.css`                         |
-| `src/styles.css`                     | `@theme` design tokens, light/dark via `data-theme`, the layered reset |
-| `src/core/types.ts`                  | `Task`, `State`, `Settings`, `Priority` and friends                    |
-| `src/core/types/memos.ts`            | The memo types, their sub-types and `IMemo`                            |
-| `src/core/utils.ts`                  | Parsing, priority and clamps. Pure — no DOM, no storage                |
-| `src/core/day_utils.ts`              | Day keys, their formatting, and grouping by day                        |
-| `src/core/memo_utils.ts`             | Memo helpers, the library filters, the secret scan                     |
-| `src/core/reducer.ts`                | Every state transition, as a pure function                             |
-| `src/storages/`                      | One module per storage slice, plus the chrome/localStorage fallback    |
-| `src/components/`                    | The React tree: the shell, both modes, and the reminder window         |
-| `src/components/memos/`              | The snippet library and its editor                                     |
-| `src/hooks/useDragDrop.ts`           | Drag-to-reorder and drag-to-reschedule                                 |
-| `src/hooks/useWidthDrag.ts`          | Drag-to-resize the popup in wide mode                                  |
-| `src/features/export.ts`             | CSV export                                                             |
-| `public/icons/`                      | Toolbar icons at 16 / 32 / 48 / 128 px, copied to the output root      |
-
-State is three `chrome.storage.local` keys — `tasks.v1`, `settings.v1` and
-`memo.v1` — written independently so a change to one cannot clobber another.
-
-### Built with
-
-React 19, [Radix UI](https://www.radix-ui.com) primitives for the tabs, the
-priority menu and the settings controls, and Tailwind CSS v4 for design tokens —
-all bundled by [WXT](https://wxt.dev). There is no test framework;
-`npm run check` type-checks and the rest is verified by using the extension.
-
-Contributor-facing notes — the architecture rules, the data model, and the traps
-this codebase has already hit — live in `CLAUDE.md`.
+Architecture rules and known pitfalls are in `CLAUDE.md`.
