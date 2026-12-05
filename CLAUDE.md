@@ -31,9 +31,11 @@ Never commit, push, or tag without being asked explicitly. Full rule:
 | `tsconfig.json`                                                                                                                   | Extends `.wxt/tsconfig.json`; `erasableSyntaxOnly: false`, `jsx: react-jsx`                             |
 | `entrypoints/popup.html`                                                                                                          | `<div id="root">` + the module script. **No stylesheet link** — see Traps                               |
 | `entrypoints/reminder.html`                                                                                                       | The reminder window's page                                                                              |
+| `entrypoints/sidepanel.html`                                                                                                      | The side panel's page. `<body class="sidepanel">`; `side_panel.default_path` points at it               |
 | `entrypoints/background.ts`                                                                                                       | Service worker. Owns the reminder alarm and opens its window                                            |
 | `src/styles.css`                                                                                                                  | `@theme` tokens, the layered reset, and the rules that cannot be utilities. Serves both pages           |
-| `src/popup.tsx` / `src/reminder.tsx`                                                                                              | React roots. Each imports `styles.css`, then mounts                                                     |
+| `src/popup.tsx` / `src/reminder.tsx` / `src/sidePanel.tsx`                                                                        | React roots. Each imports `styles.css`, then mounts                                                     |
+| `src/components/english-grammar/EnglishGrammarPanel.tsx`                                                                          | The side panel's shell. Owns storage and the theme, then renders `EnglishGrammar`                       |
 | `src/core/types.ts`                                                                                                               | `Task`, `State`, `Settings`, `Priority`, `DayKey`. Types only                                           |
 | `src/core/utils.ts`                                                                                                               | Parsing, priority, theme/width, clamps. Pure. **No DOM, no storage**                                    |
 | `src/core/day_utils.ts`                                                                                                           | Day keys, formatting, grouping by day. **No DOM**                                                       |
@@ -52,6 +54,8 @@ Never commit, push, or tag without being asked explicitly. Full rule:
 | `src/hooks/useDragDrop.ts`                                                                                                        | HTML5 drag events, drop markers, the dragged-row ref                                                    |
 | `src/hooks/useWidthDrag.ts`                                                                                                       | Edge-drag resize. Pointer capture, writes `--wide-width`, commits on release                            |
 | `src/hooks/useMemoKeyboard.ts`                                                                                                    | The shared page shortcuts for `MemoPage` and `EnglishPage`. One global `keydown`, registered once        |
+| `src/hooks/useSyncedState.ts`                                                                                                     | The reducer, the explicit save and the `storage.onChanged` re-sync. Every root uses it                  |
+| `src/hooks/useSidePanel.ts`                                                                                                       | Opens the side panel. Caches the window id on mount so the click handler keeps its gesture               |
 | `src/hooks/useResolvedTheme.ts`                                                                                                   | Resolves SYSTEM, follows the OS live, owns `data-theme` + `color-scheme`, mirrors the pref for no-flash  |
 | `public/theme-init.js`                                                                                                            | Pre-paint theme, from `<head>` on both pages. Plain script, duplicated cache key — see Traps             |
 | `src/components/{TaskHeader,Compose,Progress,DayGroupSection,DueChip,EditableText,EmptyState,HintToast,PriorityMenu,SettingSwitch,Tab,ThemeSetting}.tsx` | The rest of the tree                                                                                    |
@@ -332,6 +336,32 @@ text/javascript` — an HMR module, correct for an `import` and useless for a
 - **`hasChromeStorage` is evaluated per call, not snapshotted.** A module-level
   constant would latch the `localStorage` path before a test could install a
   `chrome` stub, because ES imports are hoisted.
+- **A popup cannot be kept open, which is why the grammar UI is a side panel.**
+  Chrome destroys the browser-action popup on any focus loss — switching tab,
+  clicking the page — and no code in the page can prevent it. The side panel is
+  owned by the browser window instead, so it survives tab switches. Both are now
+  live React roots at once, which is what makes the `chrome.storage.onChanged`
+  re-sync in `useSyncedState` mandatory rather than a popup nicety.
+- **A new `permissions` entry does nothing until the extension is RELOADED, and
+  the symptom is an `undefined` namespace.** Chrome grants the permission set at
+  load time and caches it; `wxt dev`'s HMR reloads code, not grants. So
+  `chrome.sidePanel` reads as `undefined` while the manifest on disk declares
+  `sidePanel` — no error, no warning, nothing to grep. The tell is that
+  permission-free namespaces (`chrome.windows`, `chrome.runtime`) still work,
+  because `chrome` is assembled per context from the *granted* set. Proof is in
+  the profile, not the build: `extensions.settings[<id>].granted_permissions.api`
+  in `~/Library/Application Support/Google/Chrome/Default/Secure Preferences`.
+  One layer deeper than a stale `.output/`, and it looks identical.
+- **`wxt dev` and `wxt build` are two separately-loaded extensions.**
+  `.output/chrome-mv3-dev` and `.output/chrome-mv3` get different ids, separate
+  storage and separate grants. Having both loaded means half of what you test is
+  the stale twin.
+- **`chrome.sidePanel.open()` is gesture-gated, and an `await` spends the
+  gesture.** Resolving the window id inside the click handler
+  (`await chrome.windows.getCurrent()`, or `chrome.tabs.query`) throws "may only
+  be called in response to a user gesture" — the failure is in the handler that
+  looks most correct. `useSidePanel` resolves the id on mount and keeps the
+  handler synchronous.
 - **`imports: false`.** WXT can auto-inject `defineBackground` and friends as
   globals. It is off so nothing here is an identifier you cannot grep for.
 

@@ -50,13 +50,48 @@
 
 /* ---------- toolbar ---------- */
 
+/* The side panel's width is dragged by the user, and in a panel the viewport IS
+   the panel -- so these thresholds are viewport widths and they track the drag.
+   .gai's 16px side padding means the row gets 32px less than each number.
+
+   The numbers come from the two pills' intrinsic widths: .gai-select sizes to
+   its widest <option> ("Chrome (on-device)", ~174px) and the chip to its
+   longest state ("On-device unavailable", ~172px) -- ~354px with the gap, so
+   one row needs ~386px of viewport. The compact popup's 380px cannot hold it
+   either, which is why 360px was never a real threshold.
+
+   No `height`: the row grows to its content, so a wrapped second row is not
+   clipped -- the fixed 32px was the bug. The pills already floor it at 32px,
+   so no min-height is needed. `wrap` is the base because below 400px a long
+   pair cannot share a row and must fall to a second one rather than overflow. */
 .gai-toolbar {
   flex: none;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
-  height: 32px;
+}
+
+/* Room for the longest pair in one row, so the pills go back to opposite ends. */
+@media (min-width: 400px) {
+  .gai-toolbar {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+}
+
+/* Too narrow for even a short pair ("Gemini" + "Key ••1234", ~224px) to share a
+   row, so stack and let the select fill its own row instead of sitting short.
+   .gai-provider's ::before/::after markers are absolute within it, so they stay
+   aligned to the select's padding at any width. */
+@media (max-width: 319px) {
+  .gai-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .gai-toolbar > .gai-provider > .gai-select {
+    width: 100%;
+  }
 }
 
 .gai-provider {
@@ -323,8 +358,7 @@
   border-radius: 10px;
   background: var(--bg);
   color: var(--ink);
-  font:
-    16px/1.6 var(--serif);
+  font: 16px/1.6 var(--serif);
   resize: none;
 }
 
@@ -474,12 +508,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    100deg,
-    transparent 20%,
-    color-mix(in oklch, var(--accent-ink) 14%, transparent) 50%,
-    transparent 80%
-  );
+  background: linear-gradient(100deg, transparent 20%, color-mix(in oklch, var(--accent-ink) 14%, transparent) 50%, transparent 80%);
   transform: translateX(-100%);
   animation: gai-sheen 1.3s ease-in-out infinite;
 }
@@ -656,8 +685,7 @@
 
 .gai-text {
   margin: 0;
-  font:
-    16px/1.75 var(--serif);
+  font: 16px/1.75 var(--serif);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -704,8 +732,7 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
-  font:
-    14.5px/1.5 var(--serif);
+  font: 14.5px/1.5 var(--serif);
 }
 
 .gai-arrow {

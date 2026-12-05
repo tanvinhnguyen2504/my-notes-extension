@@ -17,7 +17,11 @@ export default defineConfig({
     name: 'Tasks',
     version: '1.2.0',
     description: "A small browser extension that improves developers' productivity.",
-    permissions: ['storage', 'alarms'],
+    permissions: ['storage', 'alarms', 'sidePanel'],
+    // Declared rather than left to WXT's entrypoint derivation, for the same
+    // reason as `icons` below. The path is flat because that is where WXT emits
+    // HTML entrypoints.
+    side_panel: { default_path: 'sidepanel.html' },
     // WXT derives `icons` only from public/icon/{size}.png and never emits
     // default_icon, so both are declared rather than renaming the files.
     icons: {
