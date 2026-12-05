@@ -1,14 +1,10 @@
 import * as Tabs from '@radix-ui/react-tabs';
-import { useEffect, useReducer, useRef, useState } from 'react';
-import { Action, reducer } from '@/src/core/reducer';
-import { ENGLISH_KEY, normalizeEnglish } from '@/src/storages/english';
-import { MEMOS_KEY, normalizeMemos } from '@/src/storages/memo';
-import { SETTINGS_KEY, normalizeSettings } from '@/src/storages/settings';
-import { emptyState, loadState, persistChanged } from '@/src/storages/state';
+import { useEffect, useState } from 'react';
 import { WIDE_WIDTH_PROPERTY, WIDTH, clampWideWidth } from '@/src/core/utils';
 import { useResolvedTheme } from '@/src/hooks/useResolvedTheme';
+import { useSidePanel } from '@/src/hooks/useSidePanel';
+import { useSyncedState } from '@/src/hooks/useSyncedState';
 import { useWidthDrag } from '@/src/hooks/useWidthDrag';
-import { TASKS_KEY, normalizeTasks } from '@/src/storages/tasks';
 import { EnglishPage } from './EnglishPage';
 import { HintMode, HintToast } from './HintToast';
 import { MemosPage } from './MemoPage';
@@ -18,7 +14,6 @@ import { WidthGrip } from './WidthGrip';
 import { Tab } from './Tab';
 import { TasksPage } from './TasksPage';
 import { PopupMode } from '../core/types';
-import { EnglishGrammar } from './english-grammar/EnglishGrammar';
 
 // Radix unmounts the inactive panel, which is fine: no page owns storage.
 const PANEL = 'flex-1 min-h-0 flex flex-col';
@@ -26,66 +21,9 @@ const PANEL = 'flex-1 min-h-0 flex flex-col';
 const HINT_MS = 8000;
 
 export function PopupPage(): React.JSX.Element {
-  const [state, rawDispatch] = useReducer(reducer, null, () => {
-    return emptyState();
-  });
+  const { state, dispatch } = useSyncedState();
 
-  const stateRef = useRef(state);
-  stateRef.current = state;
-
-  const dispatch = (action: Action): boolean => {
-    const current = stateRef.current;
-    const next = reducer(current, action);
-    if (next === current) {
-      return false;
-    }
-    stateRef.current = next;
-    rawDispatch(action);
-    if (action.type !== 'REPLACE_STATE') {
-      persistChanged(current, next);
-    }
-    return true;
-  };
-
-  useEffect(() => {
-    loadState().then((saved) => {
-      dispatch({ type: 'REPLACE_STATE', state: saved });
-    });
-  }, []);
-
-  useEffect(() => {
-    if (typeof chrome === 'undefined' || !chrome.storage || !chrome.storage.onChanged) {
-      return;
-    }
-    const onChanged = (changes: Record<string, chrome.storage.StorageChange>, area: string): void => {
-      if (area !== 'local') {
-        return;
-      }
-      const current = stateRef.current;
-      const tasksChange = changes[TASKS_KEY];
-      const settingsChange = changes[SETTINGS_KEY];
-      const memosChange = changes[MEMOS_KEY];
-      const englishChange = changes[ENGLISH_KEY];
-      if (!tasksChange && !settingsChange && !memosChange && !englishChange) {
-        return;
-      }
-      const incoming = {
-        ...current,
-        tasks: tasksChange ? normalizeTasks(tasksChange.newValue) : current.tasks,
-        settings: settingsChange ? normalizeSettings(settingsChange.newValue) : current.settings,
-        memos: memosChange ? normalizeMemos(memosChange.newValue) : current.memos,
-        english: englishChange ? normalizeEnglish(englishChange.newValue) : current.english,
-      };
-      if (JSON.stringify(incoming) === JSON.stringify(current)) {
-        return;
-      }
-      dispatch({ type: 'REPLACE_STATE', state: incoming });
-    };
-    chrome.storage.onChanged.addListener(onChanged);
-    return () => {
-      chrome.storage.onChanged.removeListener(onChanged);
-    };
-  }, []);
+  const openSidePanel = useSidePanel();
 
   // Resolves SYSTEM, follows the OS live, and owns both `data-theme` and
   // `color-scheme` on <html>.
@@ -125,10 +63,14 @@ export function PopupPage(): React.JSX.Element {
   });
 
   const isWide = state.settings.width === WIDTH.WIDE;
-  const hintMode = state.settings.mode === 'tasks' ? null : (state.settings.mode satisfies HintMode);
+
+  // Grammar moved to the side panel, so a saved `english-grammar` mode from
+  // before that has no tab to select here and would leave the popup blank.
+  const activeMode: PopupMode = state.settings.mode === 'english-grammar' ? 'tasks' : state.settings.mode;
+  const hintMode = activeMode === 'tasks' ? null : (activeMode satisfies HintMode);
 
   const isInvalidTab = (value: PopupMode): boolean => {
-    const validTabs = ['tasks', 'memos', 'english', 'english-grammar'];
+    const validTabs = ['tasks', 'memos', 'english'];
     return !validTabs.includes(value);
   };
 
@@ -139,7 +81,7 @@ export function PopupPage(): React.JSX.Element {
 
       <Tabs.Root
         className="relative flex-1 min-h-0 flex flex-col"
-        value={state.settings.mode}
+        value={activeMode}
         onValueChange={(value: string) => {
           if (isInvalidTab(value as PopupMode)) {
             return;
@@ -149,6 +91,16 @@ export function PopupPage(): React.JSX.Element {
       >
         <div className="sticky top-0 z-10 flex items-center gap-[10px] px-[16px] pt-[12px] pb-[10px] bg-surface">
           <Tab />
+          <button
+            id="btn-side-panel"
+            className={`${CHIP_ICON} ${CHIP_HOVER}`}
+            type="button"
+            title="Open English Grammar in the side panel"
+            aria-label="Open English Grammar in the side panel"
+            onClick={openSidePanel}
+          >
+            ✦
+          </button>
           {hintMode ? (
             <button
               id="btn-hint"
@@ -207,24 +159,19 @@ export function PopupPage(): React.JSX.Element {
             }}
           />
         ) : null}
-        {state.settings.mode === 'tasks' ? (
+        {activeMode === 'tasks' ? (
           <Tabs.Content className={PANEL} value="tasks">
             <TasksPage state={state} dispatch={dispatch} />
           </Tabs.Content>
         ) : null}
-        {state.settings.mode === 'memos' ? (
+        {activeMode === 'memos' ? (
           <Tabs.Content className={PANEL} value="memos">
             <MemosPage state={state} dispatch={dispatch} />
           </Tabs.Content>
         ) : null}
-        {state.settings.mode === 'english' ? (
+        {activeMode === 'english' ? (
           <Tabs.Content className={PANEL} value="english">
             <EnglishPage state={state} dispatch={dispatch} />
-          </Tabs.Content>
-        ) : null}
-        {state.settings.mode === 'english-grammar' ? (
-          <Tabs.Content className={PANEL} value="english-grammar">
-            <EnglishGrammar state={state} dispatch={dispatch} />
           </Tabs.Content>
         ) : null}
       </Tabs.Root>

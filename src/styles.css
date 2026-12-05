@@ -252,6 +252,21 @@ body.reminder {
      sized by chrome.windows.create and fills whatever it is given. */
   max-height: none;
 }
+/* The side panel is sized by Chrome and the user drags its edge, so the popup's
+   fixed 380px and its 600px ceiling must both be dropped -- same family as
+   body.reminder above, and unlayered for the same reason: an override, not a
+   reset. */
+body.sidepanel {
+  width: auto;
+  min-width: 0;
+  height: 100vh;
+  /* Both floors have to go, not just the ceiling: `min-height: 520px` beats
+     `height: 100vh` in a short browser window, and body's `overflow: hidden`
+     then clips the toolbar instead of the list scrolling. */
+  min-height: 0;
+  max-height: none;
+}
+
 body.reminder .row {
   cursor: default;
 }
