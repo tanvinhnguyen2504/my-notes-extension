@@ -1,3 +1,7 @@
+# 2026-12-09
+
+- feat(grammar-ai): add history for English Grammar
+
 # 2026-12-04
 
 - [#12](https://github.com/tanvinhnguyen2504/my-notes-extension/pull/12)

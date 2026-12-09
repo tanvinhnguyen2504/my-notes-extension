@@ -6,6 +6,7 @@ import { applyEnglishEdit, EnglishDraft, isSameEnglishItem } from './english_uti
 import { touchMemo } from './memo_utils';
 import { AIProviderType, Task, Priority, PopupMode, State, ThemePreference, TimeOfDay } from './types';
 import { EnglishItem } from './types/english';
+import { GRAMMAR_HISTORY_LIMIT, GrammarHistoryItem } from './types/grammar';
 import { IMemo } from './types/memos';
 import { clampWideWidth, isAllDone, isTimeOfDay, moveItem, nextWidth, parseDraft, setAllDone, sortByPriority } from './utils';
 
@@ -36,6 +37,7 @@ export type Action =
   | { type: 'UPDATE_ENGLISH_ITEM'; id: string; draft: EnglishDraft }
   | { type: 'DELETE_ENGLISH_ITEM'; id: string }
   | { type: 'RESTORE_ENGLISH_ITEM'; item: EnglishItem }
+  | { type: 'ADD_GRAMMAR_HISTORY'; item: GrammarHistoryItem }
   | { type: 'REPLACE_STATE'; state: State };
 
 function replaceItem(items: Task[], index: number, change: (item: Task) => Task): Task[] {
@@ -323,6 +325,20 @@ export function reducer(state: State, action: Action): State {
       }
       return { ...state, english: [...state.english, action.item] };
     }
+
+    case 'ADD_GRAMMAR_HISTORY': {
+      if (!action.item.input.trim()) {
+        return state;
+      }
+      // Re-running the same text in the same mode moves it to the top instead
+      // of filling the log with duplicates.
+      const others = state.grammarHistory.filter((item) => {
+        return item.input !== action.item.input || item.mode !== action.item.mode;
+      });
+      const grammarHistory = [action.item, ...others].slice(0, GRAMMAR_HISTORY_LIMIT);
+      return { ...state, grammarHistory };
+    }
+
     case 'REPLACE_STATE': {
       return action.state;
     }

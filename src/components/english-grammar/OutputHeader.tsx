@@ -4,10 +4,11 @@ type OutputHeaderProps = {
   activeView: View;
   isTranslate: boolean;
   stats: { added: number; removed: number } | null;
+  historyCount: number;
   onViewChange(view: View): void;
 };
 
-export function OutputHeader({ activeView, isTranslate, stats, onViewChange }: OutputHeaderProps) {
+export function OutputHeader({ activeView, isTranslate, stats, historyCount, onViewChange }: OutputHeaderProps) {
   return (
     <div className="gai-output-head">
       <div className="gai-seg" role="group" aria-label="Result view">
@@ -32,6 +33,18 @@ export function OutputHeader({ activeView, isTranslate, stats, onViewChange }: O
           }}
         >
           Clean
+        </button>
+        <button
+          id="btn-grammar-history"
+          className="gai-seg-btn"
+          type="button"
+          aria-pressed={activeView === 'history'}
+          onClick={() => {
+            onViewChange('history');
+          }}
+        >
+          History
+          <span className="gai-history-count">{historyCount}</span>
         </button>
       </div>
       {stats ? (

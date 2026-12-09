@@ -1,4 +1,5 @@
 import { EnglishItem } from './types/english';
+import { GrammarHistoryItem } from './types/grammar';
 import { IMemo } from './types/memos';
 import { AI_PROVIDER, PRIORITY, THEME, THEME_PREFERENCE, WIDTH } from './utils';
 
@@ -53,4 +54,6 @@ export interface State {
   settings: Settings;
   memos: IMemo[];
   english: EnglishItem[];
+  // Newest first, at most GRAMMAR_HISTORY_LIMIT entries.
+  grammarHistory: GrammarHistoryItem[];
 }

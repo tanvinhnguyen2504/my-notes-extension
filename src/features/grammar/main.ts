@@ -5,8 +5,10 @@ import { GrammarAIGeminiProvider } from './geminiProvider';
 import { GrammarAIOpenAIProvider } from './openAIProvider';
 import { isRecord } from '@/src/core/utils';
 
+import { GrammarChange, GrammarResponse, Mode } from '@/src/core/types/grammar';
+
 export type { AIProviderType } from '@/src/core/types';
-export type Mode = 'grammar' | 'professional' | 'concise' | 'bullets' | 'translate';
+export type { GrammarChange, GrammarResponse, Mode } from '@/src/core/types/grammar';
 export type Tone = 'neutral' | 'formal' | 'casual';
 export type EnglishVariant = 'US' | 'UK';
 
@@ -20,18 +22,6 @@ export interface GrammarConfig {
 
 export interface GrammarRequest extends GrammarConfig {
   text: string;
-}
-
-export interface GrammarChange {
-  from: string;
-  to: string;
-  why: string;
-}
-
-export interface GrammarResponse {
-  result: string;
-  changes: GrammarChange[];
-  note: string;
 }
 
 export interface GrammarAIOptions {

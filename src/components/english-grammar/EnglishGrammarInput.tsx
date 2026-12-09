@@ -27,6 +27,13 @@ const actionFor = (mode: Mode): string => {
   return found ? found.action : 'Run';
 };
 
+export const modeLabel = (mode: Mode): string => {
+  const found = MODES.find((item) => {
+    return item.value === mode;
+  });
+  return found ? found.label : mode;
+};
+
 type EnglishInputProps = {
   text: string;
   config: GrammarConfig;

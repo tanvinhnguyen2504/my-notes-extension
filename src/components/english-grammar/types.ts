@@ -18,7 +18,7 @@ export type KeyStatus = {
 
 export type Polish = (text: string, config: GrammarConfig) => Promise<GrammarResponse>;
 
-export type View = 'changes' | 'clean';
+export type View = 'changes' | 'clean' | 'history';
 
 export type RunState =
   | { status: 'idle' }

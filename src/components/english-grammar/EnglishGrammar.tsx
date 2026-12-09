@@ -6,7 +6,8 @@ import { useGrammarWithAI } from '@/src/hooks/useGrammarWithAI';
 import { useCheckChromeAIAvailable } from '@/src/hooks/useCheckChromeAI';
 import { Action } from '@/src/core/reducer';
 import { State } from '@/src/core/types';
-import { AI_PROVIDER } from '@/src/core/utils';
+import { GrammarHistoryItem } from '@/src/core/types/grammar';
+import { AI_PROVIDER, newId } from '@/src/core/utils';
 import { EnglishInput } from './EnglishGrammarInput';
 import { EnglishOutput, LOADING_STEPS } from './EnglishGrammarOutput';
 import { GrammarToolbar } from './GrammarToolbar';
@@ -73,6 +74,8 @@ type GrammarAIProps = {
   isOnDeviceReady: boolean;
   defaultConfig?: Partial<GrammarConfig>;
   polish: Polish;
+  history: GrammarHistoryItem[];
+  onRecord: (item: GrammarHistoryItem) => void;
   onProviderChange: (provider: AIProviderType) => void;
   onSaveKey: (key: string) => Promise<void>;
   onRemoveKey: () => void;
@@ -85,6 +88,8 @@ export function GrammarAI({
   isOnDeviceReady,
   defaultConfig,
   polish,
+  history,
+  onRecord,
   onProviderChange,
   onSaveKey,
   onRemoveKey,
@@ -151,6 +156,9 @@ export function GrammarAI({
     const mode = config.mode;
 
     setRun({ status: 'loading' });
+    setView((current) => {
+      return current === 'history' ? 'changes' : current;
+    });
     setLoadingStep(0);
     setCopied(false);
 
@@ -160,6 +168,7 @@ export function GrammarAI({
           return;
         }
         setRun({ status: 'done', input, mode, response });
+        onRecord({ id: newId(), input, mode, response, createdAt: Date.now() });
       },
       (error: unknown) => {
         if (runId !== runIdRef.current) {
@@ -206,6 +215,7 @@ export function GrammarAI({
           view={view}
           loadingStep={loadingStep}
           copied={copied}
+          history={history}
           onViewChange={setView}
           onAddKey={openKey}
           onCopy={() => {
@@ -266,6 +276,10 @@ export function EnglishGrammar({ state, dispatch }: EnglishGrammarProps) {
       keyStatus={keyStatus}
       isOnDeviceReady={isOnDeviceReady}
       polish={polish}
+      history={state.grammarHistory}
+      onRecord={(item) => {
+        dispatch({ type: 'ADD_GRAMMAR_HISTORY', item });
+      }}
       onProviderChange={(next) => {
         dispatch({ type: 'SET_AI_PROVIDER', provider: next });
       }}

@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { diffWords } from 'diff';
+import { GrammarHistoryItem } from '@/src/core/types/grammar';
 import { Mode } from '@/src/features/grammar/main';
+import { GrammarHistory } from './GrammarHistory';
 import { OutputActions } from './OutputActions';
 import { OutputHeader } from './OutputHeader';
 import { OutputIdle } from './OutputIdle';
@@ -24,6 +26,7 @@ type EnglishOutputProps = {
   view: View;
   loadingStep: number;
   copied: boolean;
+  history: GrammarHistoryItem[];
   onViewChange(view: View): void;
   onCopy(): void;
   onRetry(): void;
@@ -39,6 +42,7 @@ export function EnglishOutput({
   view,
   loadingStep,
   copied,
+  history,
   onViewChange,
   onCopy,
   onRetry,
@@ -47,7 +51,11 @@ export function EnglishOutput({
 }: EnglishOutputProps) {
   // A finished result keeps the mode it ran in; before that, follow the picker.
   const isTranslate = run.status === 'done' ? run.mode === 'translate' : mode === 'translate';
-  const activeView: View = isTranslate ? 'clean' : view;
+  let activeView: View = view;
+  if (isTranslate && view === 'changes') {
+    activeView = 'clean';
+  }
+  const isHistory = activeView === 'history';
 
   const diff = useMemo(() => {
     if (run.status !== 'done' || isTranslate) {
@@ -81,24 +89,31 @@ export function EnglishOutput({
         activeView={activeView}
         isTranslate={isTranslate}
         stats={run.status === 'done' && activeView === 'changes' ? stats : null}
+        historyCount={history.length}
         onViewChange={onViewChange}
       />
 
       <div className="gai-body">
-        {run.status === 'idle' ? <OutputIdle needsKey={needsKey} providerName={providerName} onAddKey={onAddKey} /> : null}
+        {isHistory ? <GrammarHistory items={history} /> : null}
 
-        {run.status === 'loading' ? <OutputLoading loadingStep={loadingStep} /> : null}
+        {!isHistory && run.status === 'idle' ? <OutputIdle needsKey={needsKey} providerName={providerName} onAddKey={onAddKey} /> : null}
 
-        {run.status === 'error' ? (
+        {!isHistory && run.status === 'loading' ? <OutputLoading loadingStep={loadingStep} /> : null}
+
+        {!isHistory && run.status === 'error' ? (
           <div className="gai-error" role="alert">
             <strong>Couldn't polish this text.</strong> {run.message}
           </div>
         ) : null}
 
-        {run.status === 'done' ? <OutputResult run={run} activeView={activeView} isTranslate={isTranslate} diff={diff} /> : null}
+        {!isHistory && run.status === 'done' ? (
+          <OutputResult run={run} activeView={activeView} isTranslate={isTranslate} diff={diff} />
+        ) : null}
       </div>
 
-      {run.status === 'done' ? <OutputActions copied={copied} onCopy={onCopy} onRetry={onRetry} onUseAsInput={onUseAsInput} /> : null}
+      {!isHistory && run.status === 'done' ? (
+        <OutputActions copied={copied} onCopy={onCopy} onRetry={onRetry} onUseAsInput={onUseAsInput} />
+      ) : null}
     </section>
   );
 }

@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef } from 'react';
 import { Action, reducer } from '@/src/core/reducer';
 import { State } from '@/src/core/types';
 import { ENGLISH_KEY, normalizeEnglish } from '@/src/storages/english';
+import { GRAMMAR_HISTORY_KEY, normalizeGrammarHistory } from '@/src/storages/grammarHistory';
 import { MEMOS_KEY, normalizeMemos } from '@/src/storages/memo';
 import { SETTINGS_KEY, normalizeSettings } from '@/src/storages/settings';
 import { TASKS_KEY, normalizeTasks } from '@/src/storages/tasks';
@@ -58,7 +59,8 @@ export function useSyncedState(): SyncedState {
       const settingsChange = changes[SETTINGS_KEY];
       const memosChange = changes[MEMOS_KEY];
       const englishChange = changes[ENGLISH_KEY];
-      if (!tasksChange && !settingsChange && !memosChange && !englishChange) {
+      const grammarHistoryChange = changes[GRAMMAR_HISTORY_KEY];
+      if (!tasksChange && !settingsChange && !memosChange && !englishChange && !grammarHistoryChange) {
         return;
       }
       const incoming = {
@@ -67,6 +69,7 @@ export function useSyncedState(): SyncedState {
         settings: settingsChange ? normalizeSettings(settingsChange.newValue) : current.settings,
         memos: memosChange ? normalizeMemos(memosChange.newValue) : current.memos,
         english: englishChange ? normalizeEnglish(englishChange.newValue) : current.english,
+        grammarHistory: grammarHistoryChange ? normalizeGrammarHistory(grammarHistoryChange.newValue) : current.grammarHistory,
       };
       if (JSON.stringify(incoming) === JSON.stringify(current)) {
         return;

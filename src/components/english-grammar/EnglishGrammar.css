@@ -767,6 +767,57 @@
   border-top: 1px solid var(--line);
 }
 
+/* ---------- history ---------- */
+
+.gai-history-count {
+  margin-left: 4px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.gai-history-list {
+  margin: -6px;
+  padding: 0;
+  list-style: none;
+}
+
+.gai-history-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+}
+
+.gai-history-meta {
+  display: flex;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.gai-history-mode {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.gai-history-input,
+.gai-history-result {
+  font-size: 13px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.gai-history-item + .gai-history-item {
+  border-top: 1px solid var(--line);
+}
+
+.gai-history-input {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--del);
+}
+
 /* ---------- buttons ---------- */
 
 .gai-btn {
