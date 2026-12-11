@@ -889,9 +889,12 @@
     box-shadow: var(--shadow-menu);
   }
 
+  /* Capped so a long history scrolls inside .gai-body instead of growing the
+     card and pushing the textarea out of view. */
   .gai-output {
     contain: none;
     min-height: 260px;
+    max-height: 50vh;
   }
 }
 
