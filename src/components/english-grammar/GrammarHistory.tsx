@@ -1,15 +1,7 @@
 import { useState } from 'react';
 import { GrammarHistoryItem } from '@/src/core/types/grammar';
+import { formatTime } from '@/src/core/utils';
 import { modeLabel } from './EnglishGrammarInput';
-
-const formatTime = (createdAt: number): string => {
-  return new Date(createdAt).toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
 
 type GrammarHistoryProps = {
   items: GrammarHistoryItem[];

@@ -243,3 +243,12 @@ export function touchItem(item: Task): Task {
 export const isDOMError = (error: unknown, name: string): boolean => {
   return error instanceof DOMException && error.name === name;
 };
+
+export const formatTime = (createdAt: number): string => {
+  return new Date(createdAt).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+};
