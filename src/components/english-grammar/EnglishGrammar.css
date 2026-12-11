@@ -801,6 +801,22 @@
   font-weight: 600;
 }
 
+.gai-history-copy {
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.gai-history-copy:hover {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
 .gai-history-input,
 .gai-history-result {
   font-size: 13px;

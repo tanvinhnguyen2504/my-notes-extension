@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { GrammarHistoryItem } from '@/src/core/types/grammar';
 import { modeLabel } from './EnglishGrammarInput';
 
@@ -15,6 +16,20 @@ type GrammarHistoryProps = {
 };
 
 export function GrammarHistory({ items }: GrammarHistoryProps) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const copyResult = (item: GrammarHistoryItem): void => {
+    navigator.clipboard.writeText(item.response.result).then(
+      () => {
+        setCopiedId(item.id);
+      },
+      () => {
+        // The text stays selectable, so a failed copy can be redone by hand.
+        setCopiedId(null);
+      },
+    );
+  };
+
   if (items.length === 0) {
     return (
       <div className="gai-empty">
@@ -34,6 +49,16 @@ export function GrammarHistory({ items }: GrammarHistoryProps) {
             <span className="gai-history-meta">
               <span className="gai-history-mode">{modeLabel(item.mode)}</span>
               {item.createdAt ? <span>{formatTime(item.createdAt)}</span> : null}
+              <button
+                className="gai-history-copy"
+                type="button"
+                aria-label="Copy result"
+                onClick={() => {
+                  copyResult(item);
+                }}
+              >
+                {copiedId === item.id ? '✓ Copied' : 'Copy'}
+              </button>
             </span>
             <span className="gai-history-input">{item.input}</span>
             <span className="gai-history-result">{item.response.result}</span>
