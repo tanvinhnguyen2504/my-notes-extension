@@ -352,14 +352,14 @@
 .gai-textarea {
   flex: 1;
   width: 100%;
-  min-height: 0;
+  min-height: 120px;
   padding: 12px 12px 28px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--bg);
   color: var(--ink);
   font: 16px/1.6 var(--serif);
-  resize: none;
+  resize: vertical;
 }
 
 .gai-textarea::placeholder {
